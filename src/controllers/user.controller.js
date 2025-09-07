@@ -98,3 +98,25 @@ exports.getDashboardData = async (req, res) => {
     res.status(500).json({ message: "Internal error while fetching dashboard data." });
   }
 };
+
+// NEW: Added function to get only solved problem IDs
+exports.getSolvedProblems = async (req, res) => {
+  try {
+    const userId = req.clerkUser.sub;
+    const userAttempts = await UserAttempts.findOne({ userId });
+
+    if (!userAttempts) {
+      return res.status(200).json({ solvedProblemIds: [] });
+    }
+
+    const solvedProblemIds = userAttempts.attemptedProblems
+      .filter(p => p.isSolved)
+      .map(p => p.problemId);
+      
+    res.status(200).json({ solvedProblemIds });
+
+  } catch (err) {
+    console.error("❌ Backend getSolvedProblems error:", err);
+    res.status(500).json({ message: "Internal error while fetching solved problems." });
+  }
+};

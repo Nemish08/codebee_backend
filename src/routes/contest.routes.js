@@ -11,13 +11,17 @@ const {
   getLeaderboard,
   getFinishedContests,
   analyzePlagiarism,
+  submitContest,
+  getUserContestHistory
 } = require('../controllers/contest.controller');
 
 // Add these new routes
 router.get('/finished', clerkAuth, getFinishedContests);
+router.get('/history', clerkAuth, getUserContestHistory);
 router.get('/:contestId/leaderboard', clerkAuth, getLeaderboard);
 router.post('/:contestId/disqualify', clerkAuth, disqualifyParticipant);
-router.post('/:contestId/analyze-plagiarism', clerkAuth, analyzePlagiarism); // New route for plagiarism check
+router.post('/:contestId/analyze-plagiarism', clerkAuth, analyzePlagiarism);
+router.post('/:contestId/submit', clerkAuth, submitContest); // New route for contest submission
 
 // Keep existing routes
 router.get('/', getPublicContests);

@@ -3,7 +3,6 @@ const TutorConversation = require('../models/tutorConversation');
 const Problem = require('../models/problem.model');
 const Groq = require("groq-sdk");
 
-
 const groq = new Groq({
     apiKey: process.env.GROQ_API_KEY,
 });
@@ -119,7 +118,7 @@ Now, begin the conversation with the user based on their message and their code,
     
     const chatCompletion = await groq.chat.completions.create({
         messages: messagesForApi,
-        model: "llama3-70b-8192", 
+        model: "llama-3.1-8b-instant", 
     });
 
     const aiResponse = chatCompletion.choices[0]?.message?.content || "Sorry, I ran into an issue. Please try again.";
@@ -135,3 +134,23 @@ Now, begin the conversation with the user based on their message and their code,
     res.status(500).json({ message: "Failed to get response from CodeBee" });
   }
 };
+
+
+
+async function generatePrivateText(message) {
+  const response = await fetch('https://text.pollinations.ai/', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      messages:message,
+      model: 'openai',
+      private: true  // Response won't appear in public feed
+    })
+  });
+  
+  const data = await response.text();
+  console.log('Generated Text:', data);
+  return data
+}

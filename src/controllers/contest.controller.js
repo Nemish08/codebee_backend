@@ -3,7 +3,58 @@ const User = require('../models/user.model');
 const UserAttempts = require('../models/problemAttempts.model');
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-// --- START: AI Plagiarism Detection Logic ---\n
+// --- START: AI Plagiarism Detection Logic ---
+
+
+
+exports.submitContest = async (req, res) => {
+    try {
+        const { contestId } = req.params;
+        const userId = req.clerkUser.sub;
+
+        const contest = await Contest.findOne({ contestId });
+        if (!contest) {
+            return res.status(404).json({ message: "Contest not found." });
+        }
+
+        if (contest.status !== 'live') {
+            return res.status(400).json({ message: "Contest is not live." });
+        }
+
+        // Check if user is a participant
+        const participant = contest.participants.find(p => p.userId === userId);
+        if (!participant) {
+            return res.status(403).json({ message: "You are not a participant in this contest." });
+        }
+
+        // Update participant's end time
+        participant.endTime = new Date();
+        
+        await contest.save();
+        res.status(200).json({ message: "Contest submitted successfully." });
+
+    } catch (error) {
+        console.error("Error submitting contest:", error);
+        res.status(500).json({ message: "Server error while submitting contest." });
+    }
+};
+
+// @desc    Get user's contest history
+exports.getUserContestHistory = async (req, res) => {
+    try {
+        const userId = req.clerkUser.sub;
+        
+        const contests = await Contest.find({
+            "participants.userId": userId
+        }).sort({ createdAt: -1 });
+        
+        res.status(200).json(contests);
+    } catch (error) {
+        console.error("Error fetching user contest history:", error);
+        res.status(500).json({ message: "Server error." });
+    }
+};
+
 const analyzeCodeSimilarityAI = async (code1, code2, language) => {
     try {
         const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);

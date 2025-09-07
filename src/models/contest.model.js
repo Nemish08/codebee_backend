@@ -2,6 +2,8 @@ const mongoose = require('mongoose');
 const { customAlphabet } = require('nanoid');
 const nanoid = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 8);
 
+
+
 const problemSolvedSchema = new mongoose.Schema({
   problemId: { type: mongoose.Schema.Types.ObjectId, ref: 'Problem' },
   solvedAt: { type: Date, default: Date.now },
@@ -14,7 +16,8 @@ const participantSchema = new mongoose.Schema({
   score: { type: Number, default: 0 },
   problemsSolved: [problemSolvedSchema],
   isDisqualified: { type: Boolean, default: false },
-  joinedAt: { type: Date, default: Date.now }
+  joinedAt: { type: Date, default: Date.now },
+  endTime: { type: Date } // Track when user submitted the contest
 });
 
 const plagiarismMatchSchema = new mongoose.Schema({
