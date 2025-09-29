@@ -8,6 +8,8 @@ const tutorRoutes = require("./routes/tutor.routes")
 const attempts = require("./routes/problemAttempts.routes");
 const infractions = require("./routes/infraction.routes");
 const contestRoutes = require("./routes/contest.routes");
+const roadmapRoutes = require("./routes/roadmap.routes"); // <-- ADDED THIS LINE
+
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
@@ -25,4 +27,6 @@ app.use("/api/tutor",tutorRoutes);
 app.use("/api/attempts",attempts);
 app.use("/api/infractions", infractions);
 app.use("/api/contests", contestRoutes);
+app.use("/api/roadmaps", roadmapRoutes); // <-- ADDED THIS LINE
+
 module.exports = app;

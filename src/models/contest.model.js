@@ -2,12 +2,12 @@ const mongoose = require('mongoose');
 const { customAlphabet } = require('nanoid');
 const nanoid = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 8);
 
-
+// ... (schemas remain the same)
 
 const problemSolvedSchema = new mongoose.Schema({
   problemId: { type: mongoose.Schema.Types.ObjectId, ref: 'Problem' },
   solvedAt: { type: Date, default: Date.now },
-  points: { type: Number, default: 100 } // Example points per problem
+  points: { type: Number, default: 100 }
 });
 
 const participantSchema = new mongoose.Schema({
@@ -17,7 +17,7 @@ const participantSchema = new mongoose.Schema({
   problemsSolved: [problemSolvedSchema],
   isDisqualified: { type: Boolean, default: false },
   joinedAt: { type: Date, default: Date.now },
-  endTime: { type: Date } // Track when user submitted the contest
+  endTime: { type: Date }
 });
 
 const plagiarismMatchSchema = new mongoose.Schema({
@@ -61,5 +61,11 @@ const contestSchema = new mongoose.Schema({
       results: [plagiarismResultSchema],
   },
 }, { timestamps: true });
+
+// --- NEW INDEXES FOR PERFORMANCE ---
+contestSchema.index({ "participants.userId": 1 });
+contestSchema.index({ status: 1 });
+contestSchema.index({ visibility: 1, status: 1, startTime: 1 });
+
 
 module.exports = mongoose.model('Contest', contestSchema);
